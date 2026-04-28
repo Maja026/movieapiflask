@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Movie API</title>
+
+<style>
+    body {
+        font-family: Arial;
+        background: #f5f5f5;
+        padding: 20px;
+    }
+
+    h1 {
+        color: #333;
+    }
+
+    .section {
+        background: white;
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 10px;
+    }
+
+    input {
+        display: block;
+        margin: 5px 0;
+        padding: 6px;
+    }
+
+    button {
+        padding: 6px 10px;
+        margin-top: 5px;
+        cursor: pointer;
+    }
+
+    ul {
+        padding-left: 20px;
+    }
+
+    li {
+        margin: 5px 0;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>Movie API</h1>
+
+<!-- Korisnici -->
+<div class="section">
+    <h2>Users</h2>
+
+    <input id="userName" placeholder="Name">
+    <input id="userEmail" placeholder="Email">
+
+    <button onclick="createUser()">Create User</button>
+    <button onclick="loadUsers()">Load Users</button>
+
+    <div id="users"></div>
+</div>
+
+<!-- Filmovi -->
+<div class="section">
+    <h2>Movies</h2>
+
+    <button onclick="loadMovies()">Load Movies</button>
+
+    <div id="movies"></div>
+</div>
+
+<!-- Glumci -->
+<div class="section">
+    <h2>Actors</h2>
+
+    <button onclick="loadActors()">Load Actors</button>
+
+    <div id="actors"></div>
+</div>
+
+<!-- watchlist -->
+<div class="section">
+    <h2>Watchlist</h2>
+
+    <input id="wlUserId" placeholder="User ID">
+    <input id="wlMovieId" placeholder="Movie ID">
+
+    <button onclick="addWatchlist()">Add to Watchlist</button>
+    <button onclick="loadWatchlist()">Load Watchlist</button>
+
+    <div id="watchlist"></div>
+</div>
+
+<script>
+
+async function loadUsers() {
+    let res = await fetch("/users");
+    let data = await res.json();
+
+    let container = document.getElementById("users");
+    container.innerHTML = "";
+
+    let ul = document.createElement("ul");
+
+    data.forEach(u => {
+        let li = document.createElement("li");
+
+        li.innerText = `${u.name} (${u.email}) `;
+
+        let btn = document.createElement("button");
+        btn.innerText = "Delete";
+        btn.onclick = () => deleteUser(u.id);
+
+        li.appendChild(btn);
+        ul.appendChild(li);
+    });
+
+    container.appendChild(ul);
+}
+
+
+async function createUser() {
+    let name = document.getElementById("userName").value;
+    let email = document.getElementById("userEmail").value;
+
+    await fetch("/users", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({name, email})
+    });
+
+    loadUsers();
+}
+
+async function deleteUser(id) {
+    await fetch("/users/" + id, { method: "DELETE" });
+    loadUsers();
+}
+
+// filmovi
+async function loadMovies() {
+    let res = await fetch("/movies");
+    let data = await res.json();
+
+    let container = document.getElementById("movies");
+    container.innerHTML = "";
+
+    let ul = document.createElement("ul");
+
+    data.forEach(m => {
+        let li = document.createElement("li");
+
+        li.innerHTML = `<b>${m.title}</b> (${m.genre}) `;
+
+        let btn = document.createElement("button");
+        btn.innerText = "Delete";
+        btn.onclick = () => deleteMovie(m.id);
+
+        li.appendChild(btn);
+        ul.appendChild(li);
+    });
+
+    container.appendChild(ul);
+}
+
+
+async function deleteMovie(id) {
+    await fetch("/movies/" + id, { method: "DELETE" });
+    loadMovies();
+}
+
+// glumci
+async function loadActors() {
+    let res = await fetch("/actors");
+    let data = await res.json();
+
+    let container = document.getElementById("actors");
+    container.innerHTML = "";
+
+    let ul = document.createElement("ul");
+
+    data.forEach(a => {
+        let li = document.createElement("li");
+        li.innerText = a.name + " ";
+
+        let btn = document.createElement("button");
+        btn.innerText = "Delete";
+        btn.onclick = () => deleteActor(a.id);
+
+        li.appendChild(btn);
+        ul.appendChild(li);
+    });
+
+    container.appendChild(ul);
+}
+
+
+async function deleteActor(id) {
+    await fetch("/actors/" + id, { method: "DELETE" });
+    loadActors();
+}
+
+// watchlist
+async function loadWatchlist() {
+    let res = await fetch("/watchlist");
+    let data = await res.json();
+
+    let container = document.getElementById("watchlist");
+    container.innerHTML = "";
+
+    let ul = document.createElement("ul");
+
+    data.forEach(w => {
+        let li = document.createElement("li");
+
+        li.innerText = `User: ${w.user_id} → Movie: ${w.movie_id} `;
+
+        let btn = document.createElement("button");
+        btn.innerText = "Delete";
+        btn.onclick = () => deleteWatchlist(w.id);
+
+        li.appendChild(btn);
+        ul.appendChild(li);
+    });
+
+    container.appendChild(ul);
+}
+
+
+async function addWatchlist() {
+    let user_id = document.getElementById("wlUserId").value;
+    let movie_id = document.getElementById("wlMovieId").value;
+
+    await fetch("/watchlist", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({user_id, movie_id})
+    });
+
+    loadWatchlist();
+}
+
+async function deleteWatchlist(id) {
+    await fetch("/watchlist/" + id, { method: "DELETE" });
+    loadWatchlist();
+}
+
+</script>
+
+</body>
+</html>
